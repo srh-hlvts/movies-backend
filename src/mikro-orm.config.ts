@@ -2,16 +2,16 @@ import * as dotenv from 'dotenv';
 import * as fs from 'fs';
 import { defineConfig } from '@mikro-orm/mysql';
 
-const env = dotenv.parse(fs.readFileSync(`.env`));
+const env = dotenv.config();
 
 export default defineConfig({
   entities: ['./dist/modules/**/entities/*.entity.js'],
   entitiesTs: ['./src/modules/**/entities/*.entity.ts'],
-  dbName: env['DB_NAME'],
-  port: parseInt(env['DB_PORT']),
-  user: env['DB_USER'],
-  host: env['DB_HOST'],
-  password: env['DB_PASS'],
+  dbName: process.env['DB_NAME'],
+  port: parseInt(process.env['DB_PORT']),
+  user: process.env['DB_USER'],
+  host: process.env['DB_HOST'],
+  password: process.env['DB_PASS'],
   debug: true,
   migrations: {
     tableName: 'migrations',
