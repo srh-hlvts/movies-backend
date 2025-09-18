@@ -10,6 +10,8 @@ import { Movie } from '@modules/movies/entities';
 import { UseGuards } from '@nestjs/common';
 import { PostersService } from '@modules/posters/services';
 import { AuthGuard } from '@modules/auth/guards';
+import { MOVIES_PER_PAGE } from '@modules/movies/constants';
+import { GqlContext } from '@modules/movies/types';
 
 @UseGuards(AuthGuard)
 @Resolver(() => Movie)
@@ -19,37 +21,59 @@ export class MoviesResolver {
     private readonly postersService: PostersService,
   ) {}
 
+  /**
+   * Returns paginated list of movies owned by the authenticated user.
+   *
+   * Notes:
+   * - Reads `user.id` from the GraphQL context (populated by `AuthGuard`).
+   * - Uses a fixed page size for simplicity.
+   */
   @Query(() => MoviesListResponse, { name: 'movies' })
   public async getAllMovies(
-    @Context() context: any,
+    @Context() context: GqlContext,
     @Args('page', { type: () => String }) page: string,
   ): Promise<MoviesListResponse> {
     const userId = context.req.user.id;
     const result = await this.moviesService.findAll({
       userId,
       page: Number(page),
-      perPage: 8,
+      perPage: MOVIES_PER_PAGE,
     });
     return {
       movies: result.movies,
       meta: {
         page: Number(page),
         total: result.total,
-        perPage: 8,
+        perPage: MOVIES_PER_PAGE,
       },
     };
   }
 
+  /**
+   * Returns a single movie by id.
+   *
+   * Guard:
+   * - `MovieNotFoundGuard` ensures the movie exists (throws if missing).
+   */
   @Query(() => Movie, { name: 'movie' })
   @UseGuards(MovieNotFoundGuard)
   public getById(@Args('id', { type: () => String }) id: string) {
     return this.moviesService.findById(id);
   }
 
+  /**
+   * Creates a new movie owned by the authenticated user.
+   *
+   * Guard:
+   * - `MovieExistsGuard` prevents duplicate titles or conflicting constraints.
+   *
+   * Ownership:
+   * - Sets `user_id` from the authenticated context;
+   */
   @Mutation(() => Movie)
   @UseGuards(MovieExistsGuard)
   public createMovie(
-    @Context() context: any,
+    @Context() context: GqlContext,
     @Args('body') body: MovieCreateDto,
   ) {
     const userId = context.req.user.id;
@@ -59,6 +83,12 @@ export class MoviesResolver {
     });
   }
 
+  /**
+   * Updates an existing movie by id.
+   *
+   * Guard:
+   * - `MovieNotFoundGuard` ensures the target movie exists.
+   */
   @Mutation(() => Movie)
   @UseGuards(MovieNotFoundGuard)
   public updateMovie(
@@ -68,12 +98,19 @@ export class MoviesResolver {
     return this.moviesService.update(id, body);
   }
 
+  /**
+   * Deletes a movie by id and removes its poster from disk if present.
+   *
+   * Guard:
+   * - `MovieNotFoundGuard` ensures the target movie exists.
+   */
   @Mutation(() => Movie)
   @UseGuards(MovieNotFoundGuard)
   public async deleteMovie(@Args('id', { type: () => String }) id: string) {
     const movie = await this.moviesService.findById(id);
+
     if (movie.poster) {
-      void this.postersService.delete(movie.poster);
+      this.postersService.delete(movie.poster);
     }
 
     return this.moviesService.delete(id);

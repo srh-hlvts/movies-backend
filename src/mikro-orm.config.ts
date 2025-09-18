@@ -1,9 +1,16 @@
 import * as dotenv from 'dotenv';
-import * as fs from 'fs';
 import { defineConfig } from '@mikro-orm/mysql';
 
-const env = dotenv.config();
+dotenv.config();
 
+/**
+ * MikroORM configuration for MySQL.
+ *
+ * Database:
+ * - Reads connection options from environment: DB_NAME, DB_PORT, DB_USER, DB_HOST, DB_PASS.
+ * Migrations:
+ * - Stored under `src/database/migrations`, emitted as TypeScript.
+ */
 export default defineConfig({
   entities: ['./dist/modules/**/entities/*.entity.js'],
   entitiesTs: ['./src/modules/**/entities/*.entity.ts'],

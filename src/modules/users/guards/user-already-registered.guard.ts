@@ -10,6 +10,13 @@ import {
 } from '@nestjs/common';
 
 @Injectable()
+/**
+ * Guard preventing registration with an email that is already taken.
+ *
+ * Failures:
+ * - Missing `email` → 400 Bad Request.
+ * - User already registered → 400 Bad Request.
+ */
 export class UserAlreadyRegisteredGuard implements CanActivate {
   @Inject(UsersService)
   private readonly usersService: UsersService;
@@ -26,7 +33,10 @@ export class UserAlreadyRegisteredGuard implements CanActivate {
     const user = await this.usersService.findByEmail(email);
 
     if (user) {
-      throw new HttpException('User already registered', HttpStatus.NOT_FOUND);
+      throw new HttpException(
+        'User already registered',
+        HttpStatus.BAD_REQUEST,
+      );
     }
 
     return true;

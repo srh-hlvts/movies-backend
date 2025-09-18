@@ -10,6 +10,13 @@ import {
 } from '@nestjs/common';
 
 @Injectable()
+/**
+ * Guard ensuring a user with the provided `id` exists.
+ *
+ * Failures:
+ * - Missing `id` → 400 Bad Request.
+ * - User not found → 404 Not Found.
+ */
 export class UserNotFoundGuard implements CanActivate {
   @Inject(UsersService)
   private readonly usersService: UsersService;

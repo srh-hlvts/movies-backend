@@ -10,6 +10,13 @@ import {
 } from '@nestjs/common';
 
 @Injectable()
+/**
+ * Guard ensuring a movie with the provided `id` exists.
+ *
+ * Failures:
+ * - Missing `id` → 400 Bad Request.
+ * - Movie not found → 404 Not Found.
+ */
 export class MovieNotFoundGuard implements CanActivate {
   @Inject(MoviesService)
   private readonly moviesService: MoviesService;

@@ -5,6 +5,13 @@ import { MikroORM } from '@mikro-orm/core';
 
 require('ts-node').register();
 
+/**
+ * Bootstraps the NestJS application.
+ * - Enables CORS for all origins.
+ * - Runs pending MikroORM migrations on startup.
+ * - Initializes Swagger UI at `/api` for REST controllers (e.g., posters).
+ * - Starts server on `process.env.PORT` or 3000.
+ */
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 

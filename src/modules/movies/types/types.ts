@@ -1,4 +1,5 @@
 import { Movie } from '@src/modules/movies/entities';
+import type { Request } from 'express';
 
 export interface ListParams {
   userId: string;
@@ -16,4 +17,8 @@ export interface MovieCreateBody {
   publishing_year: number;
   poster?: string;
   user_id: string;
+}
+
+export interface GqlContext {
+  req: Request & { user: { id: string } };
 }

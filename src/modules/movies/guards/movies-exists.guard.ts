@@ -10,6 +10,13 @@ import {
 } from '@nestjs/common';
 
 @Injectable()
+/**
+ * Guard ensuring a movie with the provided `title` exists.
+ *
+ * Failures:
+ * - Missing `title` → 400 Bad Request.
+ * - Title already exists → 400 Bad Request.
+ */
 export class MovieExistsGuard implements CanActivate {
   @Inject(MoviesService)
   private readonly moviesService: MoviesService;

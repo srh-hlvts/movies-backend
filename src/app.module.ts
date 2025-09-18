@@ -20,8 +20,6 @@ import { PostersModule } from '@modules/posters/posters.module';
     AuthModule,
     MoviesModule,
     PostersModule,
-    ConfigModule.forRoot(),
-    MikroOrmModule.forRoot(mikroOrmConfig),
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
       autoSchemaFile: true,
@@ -32,6 +30,7 @@ import { PostersModule } from '@modules/posters/posters.module';
       rootPath: join(__dirname, '..', 'images'),
       serveRoot: '/images',
     }),
+    MikroOrmModule.forRoot(mikroOrmConfig),
   ],
   controllers: [],
   providers: [],

@@ -5,21 +5,20 @@ import { randomUUID } from 'crypto';
 
 @Injectable()
 export class PostersService {
-  public getPostersDir(cwd: string): string {
-    const storageDir = process.env.STORAGE;
-    const uploadDir = path.join(cwd, storageDir);
-
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir);
-    }
-
-    return uploadDir;
-  }
-
+  /**
+   * Resolves an absolute path inside the storage root.
+   */
   public storage(...parts: string[]): string {
     return path.join(path.resolve(process.env.STORAGE), ...(parts ?? []));
   }
 
+  /**
+   * Saves a poster buffer to disk using a UUID filename with `.jpg` extension.
+   *
+   * Returns:
+   * - The generated filename on success.
+   * - `null` on error (caller should handle null).
+   */
   public save(poster: Express.Multer.File): string | null {
     try {
       const fileName = `${randomUUID()}.jpg`;
@@ -28,11 +27,14 @@ export class PostersService {
       fs.writeFileSync(filePath, poster.buffer);
 
       return fileName;
-    } catch (_e) {
+    } catch {
       return null;
     }
   }
 
+  /**
+   * Deletes a poster file from disk if it exists.
+   */
   public delete(poster: string): void {
     const filePath = this.storage(poster);
 

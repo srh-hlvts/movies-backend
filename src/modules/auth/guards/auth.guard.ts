@@ -12,6 +12,18 @@ import { GqlExecutionContext } from '@nestjs/graphql';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
+  /**
+   * Guard validating JWT Bearer tokens for GraphQL requests.
+   *
+   * Flow:
+   * - Extracts `Authorization: Bearer <token>` from HTTP headers.
+   * - Verifies JWT using `JWT_SECRET` from configuration.
+   * - Ensures the user exists in the database.
+   * - Attaches the verified JWT payload as `request.user`.
+   *
+   * Failures:
+   * - Missing/invalid Bearer token or non-existent user → `UnauthorizedException`.
+   */
   public constructor(
     private moduleRef: ModuleRef,
     private configService: ConfigService,
@@ -35,7 +47,7 @@ export class AuthGuard implements CanActivate {
 
     const user = await this.usersService.findById(reqUserData.id);
 
-    if(!user) {
+    if (!user) {
       throw new UnauthorizedException();
     }
 

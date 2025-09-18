@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthGuard } from '@src/modules/auth/guards';
+import { LoginGuard } from '@src/modules/auth/guards';
 
 @Module({
   imports: [
@@ -20,6 +21,6 @@ import { AuthGuard } from '@src/modules/auth/guards';
       inject: [ConfigService],
     }),
   ],
-  providers: [AuthResolver, AuthGuard],
+  providers: [AuthResolver, AuthGuard, LoginGuard],
 })
 export class AuthModule {}
